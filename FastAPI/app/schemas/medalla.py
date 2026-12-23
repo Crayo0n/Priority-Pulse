@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional, List
 from datetime import datetime
 
@@ -14,8 +14,7 @@ class UsuarioMedallaResponse(UsuarioMedallaBase):
     id: int
     fecha_obtencion: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # --- Medalla Schemas ---
 class MedallaBase(BaseModel):
@@ -38,8 +37,7 @@ class MedallaUpdate(BaseModel):
 class MedallaResponse(MedallaBase):
     id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # --- Schema extendido opcional ---
 class MedallaConUsuariosResponse(MedallaResponse):

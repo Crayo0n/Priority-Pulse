@@ -64,7 +64,7 @@ def get_dashboard_stats(
                 .outerjoin(Nivel, Usuario.nivel_id == Nivel.id)
                 .filter(
                     Usuario.rol != 'admin',
-                    (Usuario.nivel_id.is_(None)) | 
+                    (Usuario.nivel_id.is_(None)) |
                     ((Nivel.numero_nivel >= min_nivel) & (Nivel.numero_nivel <= max_nivel))
                 )
                 .scalar()

@@ -1,5 +1,7 @@
-from pydantic import BaseModel, EmailStr
 from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, EmailStr
+
 from app.schemas.nivel import NivelResponse
 
 
@@ -8,12 +10,12 @@ class UsuarioBase(BaseModel):
     nombre_usuario: str
     correo: EmailStr
     foto_perfil: Optional[str] = None
-    rol: Optional[str] = "user"
     zona_horaria: Optional[str] = "UTC"
 
 
 class UsuarioCreate(UsuarioBase):
     password: str
+
 
 class UsuarioUpdate(BaseModel):
     nombre: Optional[str] = None
@@ -21,13 +23,16 @@ class UsuarioUpdate(BaseModel):
     correo: Optional[EmailStr] = None
     foto_perfil: Optional[str] = None
 
+
 class UsuarioLogin(BaseModel):
     correo: EmailStr
     password: str
 
+
 class UsuarioPasswordUpdate(BaseModel):
     password_actual: str
     nueva_password: str
+
 
 # Propiedades al devolver usuario (output)
 class UsuarioResponse(UsuarioBase):
@@ -39,8 +44,7 @@ class UsuarioResponse(UsuarioBase):
     nivel_siguiente: Optional[NivelResponse] = None
     progreso_pct: float = 0.0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Schema de entrada para el login

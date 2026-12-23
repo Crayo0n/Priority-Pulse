@@ -1,9 +1,54 @@
+# Dependencies
 node_modules/
 vendor/
+
+# Python virtual environments & bytecode
 venv/
-.env
-*.log
+.venv/
 __pycache__/
 *.py[cod]
+*$py.class
+
+# Testing & linting caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+!FastAPI/example.env
+!Laravel/.env.example
+!mobile/.env.example
+
+# Generated TLS certificates & keys
+haproxy/cert.pem
+haproxy/*.key
+haproxy/*.crt
+
+# Runtime user uploads
+FastAPI/static/uploads/*
+!FastAPI/static/uploads/.gitkeep
+Flask/static/uploads/*
+!Flask/static/uploads/.gitkeep
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor, OS & AI assistant artifacts
+.vscode/
+.idea/
+.claude/
+CLAUDE.md
+AGENTS.md
+.DS_Store
+Thumbs.db
+*.log
+
+# Local scratch scripts
 check_photo.py
 test_api.py

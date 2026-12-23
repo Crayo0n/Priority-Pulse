@@ -6,7 +6,7 @@ from app.core.config import settings
 def verificar_password(password_plano: str, password_hash: str) -> bool:
     if password_hash.startswith("$2y$"):
         password_hash = password_hash.replace("$2y$", "$2b$")
-    
+
     try:
         return bcrypt.checkpw(
             password_plano.encode("utf-8"),
@@ -25,18 +25,18 @@ def crear_access_token(usuario_id: int, rol: str, nombre_usuario: str) -> str:
     expiracion = datetime.now(timezone.utc) + timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
-    
+
     payload = {
         "sub": str(usuario_id),
         "nombre_usuario": nombre_usuario,
         "rol": rol,
         "exp": expiracion
     }
-    
+
     token = jwt.encode(
         payload,
         settings.JWT_SECRET_KEY,
         algorithm=settings.JWT_ALGORITHM
     )
-    
+
     return token

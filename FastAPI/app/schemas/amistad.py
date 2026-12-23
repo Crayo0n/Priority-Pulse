@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional
 
 class AmistadBase(BaseModel):
@@ -16,5 +16,4 @@ class AmistadResponse(AmistadBase):
     usuario_id_1: int
     usuario_id_2: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

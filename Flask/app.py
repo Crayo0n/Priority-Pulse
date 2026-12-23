@@ -19,7 +19,7 @@ app = Flask(__name__)
 limiter = Limiter(
     get_remote_address,
     app=app,
-    default_limits=["10 per minute"],
+    default_limits=[os.getenv("FLASK_RATE_LIMIT", "120 per minute")],
     storage_uri="memory://"
 )
 
@@ -132,7 +132,7 @@ RUTINAS_MOLDES = {
 }
 
 app.secret_key = os.getenv('SECRET_KEY', 'priority_pulse_mvp_secure_key')
-app.config['GOOGLE_CLIENT_ID'] = os.getenv('GOOGLE_CLIENT_ID', '829015896198-o8n8oqdbvmbkja1fh7trj2iqgsbv44a6.apps.googleusercontent.com')
+app.config['GOOGLE_CLIENT_ID'] = os.getenv('GOOGLE_CLIENT_ID', '')
 csrf = CSRFProtect(app)
 
 
@@ -184,6 +184,11 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+@app.route('/health')
+@limiter.exempt
+def health():
+    return jsonify({"status": "ok", "service": "priority-pulse-web"}), 200
+
 @app.route('/')
 def index():
     if 'usuario_id' in session:
@@ -191,6 +196,7 @@ def index():
     return redirect(url_for('login'))
 
 @app.route('/login', methods=['GET', 'POST'])
+@limiter.limit("10 per minute")
 def login():
     if 'usuario_id' in session:
         return redirect(url_for('inicio'))
@@ -304,6 +310,7 @@ def google_register_view():
                           google_email=session.get('temp_google_email', ''))
 
 @app.route('/registro', methods=['GET', 'POST'])
+@limiter.limit("10 per minute")
 def registro():
     if 'usuario_id' in session:
         return redirect(url_for('inicio'))
@@ -941,10 +948,21 @@ def editar_perfil():
         foto_perfil = None
         
         if foto_perfil_file and foto_perfil_file.filename != '':
-            filename = secure_filename(str(time.time()) + "_" + foto_perfil_file.filename)
+            allowed_extensions = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+            max_avatar_bytes = 5 * 1024 * 1024
+            ext = os.path.splitext(foto_perfil_file.filename)[1].lower()
+            if ext not in allowed_extensions:
+                flash('Formato de imagen no permitido. Usa JPG, PNG, WEBP o GIF.', 'error')
+                return redirect(url_for('editar_perfil'))
+            file_bytes = foto_perfil_file.read(max_avatar_bytes + 1)
+            if len(file_bytes) > max_avatar_bytes:
+                flash('La imagen excede el tamaño máximo permitido de 5 MB.', 'error')
+                return redirect(url_for('editar_perfil'))
+            filename = secure_filename(f"{time.time()}_{foto_perfil_file.filename}")
             upload_path = os.path.join(app.root_path, 'static', 'uploads')
             os.makedirs(upload_path, exist_ok=True)
-            foto_perfil_file.save(os.path.join(upload_path, filename))
+            with open(os.path.join(upload_path, filename), 'wb') as f:
+                f.write(file_bytes)
             foto_perfil = f"/static/uploads/{filename}"
         
         payload = {}
@@ -1056,4 +1074,5 @@ def ajustes_notificaciones():
     return render_template('/notificaciones/ajuste.html', prefs=prefs)
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    debug_mode = os.getenv('FLASK_DEBUG', '0') == '1'
+    app.run(debug=debug_mode, host='0.0.0.0', port=5000)

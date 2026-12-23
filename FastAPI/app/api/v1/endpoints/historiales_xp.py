@@ -68,7 +68,7 @@ def read_historial(
     db_historial = crud_historial_xp.get_historial_xp(db, historial_id=historial_id)
     if db_historial is None:
         raise HTTPException(status_code=404, detail="Registro de XP no encontrado")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can read this log
     if db_historial.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(

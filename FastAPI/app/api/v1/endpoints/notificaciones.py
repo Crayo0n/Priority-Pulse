@@ -69,7 +69,7 @@ def mark_notificacion_leida(
     db_notif = crud_notificacion.get_notificacion(db, notificacion_id=notificacion_id)
     if db_notif is None:
         raise HTTPException(status_code=404, detail="Notificación no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can modify this notification
     if db_notif.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -79,7 +79,7 @@ def mark_notificacion_leida(
                 "mensaje": "No puedes modificar esta notificacion"
             }
         )
-    
+
     return crud_notificacion.marcar_como_leida(db=db, db_notificacion=db_notif, notificacion_update=actualizacion)
 
 
@@ -95,7 +95,7 @@ def delete_notificacion(
     db_notif = crud_notificacion.get_notificacion(db, notificacion_id=notificacion_id)
     if db_notif is None:
         raise HTTPException(status_code=404, detail="Notificación no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can delete this notification
     if db_notif.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -105,6 +105,6 @@ def delete_notificacion(
                 "mensaje": "No puedes eliminar esta notificacion"
             }
         )
-    
+
     crud_notificacion.eliminar_notificacion(db=db, notificacion_id=notificacion_id)
     return None

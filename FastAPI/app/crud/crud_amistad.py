@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_
 from app.models.amistad import Amistad
-from app.schemas.amistad import AmistadCreate, AmistadUpdate
+from app.schemas.amistad import AmistadCreate
 
 def get_amistad(db: Session, amistad_id: int):
     return db.query(Amistad).filter(Amistad.id == amistad_id).first()

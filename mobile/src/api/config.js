@@ -1,6 +1,5 @@
-export const API_URL = 'http://100.127.235.68:8088/api/v1';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8088/api/v1';
 
-export const API_KEY = 'ABC123';
+export const API_KEY = process.env.EXPO_PUBLIC_API_KEY || '';
 
-export const GOOGLE_WEB_CLIENT_ID = '829015896198-o8n8oqdbvmbkja1fh7trj2iqgsbv44a6.apps.googleusercontent.com';
-
+export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '';

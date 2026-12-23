@@ -27,7 +27,7 @@ class Usuario(Base):
     usuario_medallas: Mapped[List["UsuarioMedalla"]] = relationship("UsuarioMedalla", back_populates="usuario", cascade="all, delete-orphan")
     notificaciones: Mapped[List["Notificacion"]] = relationship("Notificacion", back_populates="usuario", cascade="all, delete-orphan")
     historial_xp: Mapped[List["HistorialXp"]] = relationship("HistorialXp", back_populates="usuario", cascade="all, delete-orphan")
-    
+
     # Amistades
     amistades_enviadas: Mapped[List["Amistad"]] = relationship(
         "Amistad", foreign_keys="[Amistad.usuario_id_1]", back_populates="usuario_1", cascade="all, delete-orphan"
@@ -56,7 +56,7 @@ class Usuario(Base):
         siguiente = self.nivel_siguiente
         if not siguiente:
             return 100.0
-        
+
         rango = siguiente.xp_requerida - self.nivel.xp_requerida
         xp_en_rango = self.xp_total - self.nivel.xp_requerida
         if rango <= 0:

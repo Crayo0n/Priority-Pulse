@@ -24,6 +24,29 @@ services:
         aliases:
           - haproxy-internal
 
+  laravel_admin:
+    build: ./Laravel
+    container_name: priority_pulse_admin
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      - APP_NAME=PriorityPulseAdmin
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_KEY=${LARAVEL_APP_KEY}
+      - APP_URL=http://localhost:8080
+      - SESSION_DRIVER=file
+      - CACHE_STORE=file
+      - FASTAPI_BASE_URL=http://api1:8000/api/v1
+      - API_KEY=${API_KEY}
+    depends_on:
+      api1:
+        condition: service_healthy
+    networks:
+      - public_net
+      - private_net
+
   grafana:
     image: grafana/grafana:latest
     container_name: grafana_public
@@ -31,7 +54,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:-change-me-grafana-password}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
@@ -73,10 +97,19 @@ services:
     volumes:
       - ./Flask:/app
     environment:
-      - FLASK_APP=app.py       
-      - FLASK_DEBUG=1
+      - FLASK_APP=app.py
+      - FLASK_DEBUG=${FLASK_DEBUG:-0}
+      - SECRET_KEY=${FLASK_SECRET_KEY}
+      - API_KEY=${API_KEY}
       - API_URL=https://haproxy-internal/api/v1
-    command: flask run --host=0.0.0.0 --port=5000 
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - FLASK_RATE_LIMIT=${FLASK_RATE_LIMIT:-120 per minute}
+    command: flask run --host=0.0.0.0 --port=5000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - private_net
 
@@ -89,10 +122,19 @@ services:
     volumes:
       - ./Flask:/app
     environment:
-      - FLASK_APP=app.py       
-      - FLASK_DEBUG=1
+      - FLASK_APP=app.py
+      - FLASK_DEBUG=${FLASK_DEBUG:-0}
+      - SECRET_KEY=${FLASK_SECRET_KEY}
+      - API_KEY=${API_KEY}
       - API_URL=https://haproxy-internal/api/v1
-    command: flask run --host=0.0.0.0 --port=5000 
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - FLASK_RATE_LIMIT=${FLASK_RATE_LIMIT:-120 per minute}
+    command: flask run --host=0.0.0.0 --port=5000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - private_net
 
@@ -110,7 +152,18 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: ${DATABASE_URL}
-      RATE_LIMIT: "5/minute"
+      API_KEY: ${API_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,https://localhost,http://localhost:5000,http://localhost:8080,http://localhost:8081}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      RATE_LIMIT: ${RATE_LIMIT:-60/minute}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - private_net
 
@@ -128,7 +181,18 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: ${DATABASE_URL}
-      RATE_LIMIT: "5/minute"
+      API_KEY: ${API_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,https://localhost,http://localhost:5000,http://localhost:8080,http://localhost:8081}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      RATE_LIMIT: ${RATE_LIMIT:-60/minute}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - private_net
 
@@ -142,7 +206,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - private_net
-
 
   node_exporter:
     image: prom/node-exporter:latest

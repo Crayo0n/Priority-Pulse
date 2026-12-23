@@ -69,7 +69,7 @@ def read_rutina(
     db_rutina = crud_rutina.get_rutina(db, rutina_id=rutina_id)
     if db_rutina is None:
         raise HTTPException(status_code=404, detail="Rutina no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can read this routine
     if db_rutina.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -95,7 +95,7 @@ def update_rutina(
     db_rutina = crud_rutina.get_rutina(db, rutina_id=rutina_id)
     if db_rutina is None:
         raise HTTPException(status_code=404, detail="Rutina no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can update this routine
     if db_rutina.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -120,7 +120,7 @@ def delete_rutina(
     db_rutina = crud_rutina.get_rutina(db, rutina_id=rutina_id)
     if db_rutina is None:
         raise HTTPException(status_code=404, detail="Rutina no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can delete this routine
     if db_rutina.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -148,7 +148,7 @@ def create_registro_rutina(
     db_rutina = crud_rutina.get_rutina(db, rutina_id=rutina_id)
     if db_rutina is None:
         raise HTTPException(status_code=404, detail="Rutina no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner can mark this routine as completed
     if db_rutina.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -158,7 +158,7 @@ def create_registro_rutina(
                 "mensaje": "No puedes registrar la completitud de una rutina de otro usuario"
             }
         )
-    
+
     return crud_rutina.registrar_rutina_completada(db=db, rutina_id=rutina_id, registro=registro)
 
 
@@ -176,7 +176,7 @@ def read_registros_rutina(
     db_rutina = crud_rutina.get_rutina(db, rutina_id=rutina_id)
     if db_rutina is None:
         raise HTTPException(status_code=404, detail="Rutina no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can read registers
     if db_rutina.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(

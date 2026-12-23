@@ -34,16 +34,16 @@ def obtener_usuario_actual(
                 "mensaje": "Token JWT no enviado"
             }
         )
-    
+
     token = credentials.credentials
-    
+
     try:
         payload = jwt.decode(
             token,
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM]
         )
-        
+
         usuario_id = payload.get("sub")
         if usuario_id is None:
             raise HTTPException(
@@ -53,7 +53,7 @@ def obtener_usuario_actual(
                     "mensaje": "El token no contiene identidad de usuario"
                 }
             )
-            
+
     except JWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -62,7 +62,7 @@ def obtener_usuario_actual(
                 "mensaje": "El token es invalido o expiro"
             }
         )
-        
+
     usuario = db.query(Usuario).filter(Usuario.id == int(usuario_id)).first()
     if not usuario:
         raise HTTPException(
@@ -71,7 +71,7 @@ def obtener_usuario_actual(
                 "error": "Usuario no encontrado"
             }
         )
-        
+
     return usuario
 
 def requiere_rol(*roles_permitidos):

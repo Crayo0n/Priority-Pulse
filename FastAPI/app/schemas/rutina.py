@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional, List
 from datetime import date
 from app.schemas.tarea import TareaResponse
@@ -14,8 +14,7 @@ class RegistroRutinaResponse(RegistroRutinaBase):
     id: int
     rutina_id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 # --- Rutina Schemas ---
 class RutinaBase(BaseModel):
@@ -44,5 +43,4 @@ class RutinaResponse(RutinaBase):
     registros: List[RegistroRutinaResponse] = []
     tareas: List[TareaResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

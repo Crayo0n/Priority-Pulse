@@ -9,7 +9,7 @@ from app.core.limiter import limiter
 from app.api.deps import validar_api_key, obtener_usuario_actual, requiere_rol
 from app.models.usuario import Usuario
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 router = APIRouter()
 
@@ -32,17 +32,17 @@ def create_tarea(
                 "mensaje": "No puedes crear tareas para otro usuario"
             }
         )
-    
+
     # Manejo de repetición de tareas
     if tarea.repeticion and tarea.repeticion != "no_repetir":
         tarea.grupo_id = str(uuid.uuid4())
         fecha_base = tarea.fecha_limite if tarea.fecha_limite else datetime.utcnow()
         tareas_creadas = []
-        
+
         # Generar primera tarea
         primera_tarea = crud_tarea.crear_tarea(db=db, tarea=tarea)
         tareas_creadas.append(primera_tarea)
-        
+
         # Generar siguientes copias (limitado a corto plazo para no saturar DB)
         dias_a_sumar = []
         if tarea.repeticion == "diario":
@@ -57,13 +57,13 @@ def create_tarea(
                 d = fecha_base + timedelta(days=i)
                 if d.weekday() >= 5: # 5=Sabado, 6=Domingo
                     dias_a_sumar.append(i)
-        
+
         for dias in dias_a_sumar:
             nueva_fecha = fecha_base + timedelta(days=dias)
             tarea_copia = tarea.model_copy()
             tarea_copia.fecha_limite = nueva_fecha
             crud_tarea.crear_tarea(db=db, tarea=tarea_copia)
-            
+
         return primera_tarea
     else:
         return crud_tarea.crear_tarea(db=db, tarea=tarea)
@@ -119,7 +119,7 @@ def read_tarea(
     db_tarea = crud_tarea.get_tarea(db, tarea_id=tarea_id)
     if db_tarea is None:
         raise HTTPException(status_code=404, detail="Tarea no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can read this task
     if db_tarea.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -146,7 +146,7 @@ def update_tarea(
     db_tarea = crud_tarea.get_tarea(db, tarea_id=tarea_id)
     if db_tarea is None:
         raise HTTPException(status_code=404, detail="Tarea no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can update this task
     if db_tarea.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -156,36 +156,36 @@ def update_tarea(
                 "mensaje": "No puedes modificar esta tarea"
             }
         )
-        
+
     was_completed = db_tarea.estado == "completada"
     xp_ya_otorgada = getattr(db_tarea, 'xp_otorgada', False)
-    
+
     if apply_to_series and db_tarea.grupo_id:
         updated = crud_tarea.actualizar_tarea_serie(db=db, db_tarea=db_tarea, tarea_update=tarea_in)
     else:
         updated = crud_tarea.actualizar_tarea(db=db, db_tarea=db_tarea, tarea_update=tarea_in)
-    
+
     # Actualizar racha y otorgar XP si la tarea se acaba de marcar como completada
     if tarea_in.estado == "completada" and not was_completed and updated.usuario_id:
         if not xp_ya_otorgada:
             crud_usuario.actualizar_racha_tras_tarea(db, usuario_id=updated.usuario_id)
-            
+
             xp = updated.xp_recompensa if updated.xp_recompensa else 10
             crud_usuario.otorgar_xp(
-                db, 
-                usuario_id=updated.usuario_id, 
-                cantidad=xp, 
+                db,
+                usuario_id=updated.usuario_id,
+                cantidad=xp,
                 motivo=f"Tarea completada: {updated.titulo}"
             )
-            
+
             # Marcar que la XP ya fue otorgada para evitar farmeo
             updated.xp_otorgada = True
             db.commit()
             db.refresh(updated)
-            
+
             # Evaluar y otorgar medallas después de actualizar la XP y racha
             crud_medalla.evaluar_y_otorgar_medallas(db, usuario_id=updated.usuario_id)
-        
+
     return updated
 
 
@@ -202,7 +202,7 @@ def delete_tarea(
     db_tarea = crud_tarea.get_tarea(db, tarea_id=tarea_id)
     if db_tarea is None:
         raise HTTPException(status_code=404, detail="Tarea no encontrada")
-        
+
     # IDOR/BOLA Protection: Only owner or admin can delete this task
     if db_tarea.usuario_id != usuario_actual.id and usuario_actual.rol != "admin":
         raise HTTPException(
@@ -212,10 +212,10 @@ def delete_tarea(
                 "mensaje": "No puedes eliminar esta tarea"
             }
         )
-        
+
     if apply_to_series and db_tarea.grupo_id:
         crud_tarea.eliminar_tarea_serie(db=db, db_tarea=db_tarea)
     else:
         crud_tarea.eliminar_tarea(db=db, tarea_id=tarea_id)
-        
+
     return None
